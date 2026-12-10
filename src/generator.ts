@@ -246,7 +246,13 @@ function getData(context: DocsaurusContext, options: PluginOptions, docsDir: str
         return;
       }
 
-      const entries: any = fs.readdirSync(currentDir, { withFileTypes: true });
+      // Sort entries by name: readdirSync order depends on the OS and file
+      // system (NTFS differs from ext4 or APFS), which would make Root.js
+      // differ between machines. Plain code-unit comparison, not
+      // localeCompare, so the order does not depend on the locale either.
+      const entries: any = fs
+        .readdirSync(currentDir, { withFileTypes: true })
+        .sort((a: any, b: any) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
       entries.forEach((entry: any) => {
         const entryPath = path.join(currentDir, entry.name);
         try {
