@@ -8,22 +8,20 @@ updates:
       time: "03:00"
       timezone: "UTC"
 
-    # Labels for PRs
-    labels:
-      - "dependencies"
-      - "npm"
+    # No custom labels: Dependabot applies its default "dependencies" label
+    # and creates it if it does not exist.
 
-    # Only create PRs for security updates
+    # At most 10 open version update PRs at a time
     open-pull-requests-limit: 10
     pull-request-branch-name:
       separator: "/"
 
-    # Commit message
+    # Commit message, e.g. "chore(deps-dev): bump x from 1.0.0 to 1.1.0"
     commit-message:
       prefix: "chore"
       include: "scope"
 
-    # Auto-merge minor and patch updates
+    # Update both production and development dependencies
     allow:
       - dependency-type: "production"
       - dependency-type: "development"
