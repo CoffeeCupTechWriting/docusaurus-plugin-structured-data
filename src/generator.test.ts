@@ -412,5 +412,39 @@ describe('generator', () => {
       expect(content).toContain('Service');
       expect(content).toContain('WebSite');
     });
+    it('should list pages in name order whatever the readdir order', () => {
+      const dirent = (name: string) => ({
+        name,
+        isDirectory: () => false,
+        isFile: () => true,
+      });
+      mockFs.existsSync.mockReturnValue(true);
+      // NTFS order: 'docs_as_data' before 'doc_for_geo'
+      mockFs.readdirSync.mockImplementation(((dir: string) =>
+        dir === '/site/docs'
+          ? [dirent('docs_as_data.md'), dirent('doc_for_geo.md'), dirent('Zeta.md')]
+          : []) as any);
+      mockFs.readFileSync.mockReturnValue('---\ntitle: Page\nschema:\n  type: Article\n---\nBody\n');
+      mockFs.writeFileSync.mockImplementation();
+
+      const context = {
+        siteDir: '/site',
+        siteConfig: {
+          url: 'https://example.com',
+          title: 'My Site',
+        },
+      };
+
+      run(context, { verbose: false });
+
+      const [, content] = mockFs.writeFileSync.mock.calls[0];
+      const text = content as string;
+      const zeta = text.indexOf("'/docs/Zeta/'");
+      const geo = text.indexOf("'/docs/doc_for_geo/'");
+      const data = text.indexOf("'/docs/docs_as_data/'");
+      expect(zeta).toBeGreaterThan(-1);
+      expect(zeta).toBeLessThan(geo);
+      expect(geo).toBeLessThan(data);
+    });
   });
 });
