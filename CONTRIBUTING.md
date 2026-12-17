@@ -117,6 +117,8 @@ When a PR is merged to `main`:
 3. **NPM package** is published automatically
 4. **GitHub Release** is created with release notes
 
+The `version` field in `package.json` stays at `0.0.0-development` on purpose. semantic-release works out the real version from the git tags and writes it into the published package only, so it never commits a version change. To find the current version, check the latest [GitHub release](https://github.com/CoffeeCupTechWriting/docusaurus-plugin-structured-data/releases) or [npm](https://www.npmjs.com/package/@coffeecup_tech/docusaurus-plugin-structured-data). Do not edit the field by hand.
+
 ### Examples of automatic releases:
 
 ```
